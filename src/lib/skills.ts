@@ -1,5 +1,6 @@
 import type { Skill } from "../types/skill";
 import { publicSupabase } from "./supabase/client";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export async function getAllSkills(): Promise<Skill[]> {
 	const { data, error } = await publicSupabase
@@ -37,6 +38,14 @@ export async function getSkillById(id: string): Promise<Skill | null> {
 		throw new Error(error.message);
 	}
 	return data as Skill;
+}
+
+export async function deleteSkill(
+	supabase: SupabaseClient,
+	id: string,
+): Promise<void> {
+	const { error } = await supabase.from("skills").delete().eq("id", id);
+	if (error) throw new Error(error.message);
 }
 
 export async function searchSkills(

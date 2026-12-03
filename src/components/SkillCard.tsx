@@ -35,7 +35,8 @@ const SkillCard = ({
 	return (
 		<article className="skill-card">
 			<Link
-				to="/skills"
+				to="/skills/$skillId"
+				params={{ skillId: id }}
 				tabIndex={-1}
 				aria-label={`Open ${title}`}
 				className="overlay"
@@ -66,7 +67,11 @@ const SkillCard = ({
 					<p className="category">{primaryTag}</p>
 				</div>
 				<div className="summary">
-					<Link to="/skills" className="title-link">
+					<Link
+						to="/skills/$skillId"
+						params={{ skillId: id }}
+						className="title-link"
+					>
 						<h3>{title}</h3>
 					</Link>
 					<p>{description}</p>
@@ -97,7 +102,12 @@ const SkillCard = ({
 						</div>
 					</div>
 					<div className="actions">
-						<Link to="/skills" className="open" title={`Open ${title}`}>
+						<Link
+							to="/skills/$skillId"
+							params={{ skillId: id }}
+							className="open"
+							title={`Open ${title}`}
+						>
 							<span>Open</span>
 							<ArrowUpRight size={14} />
 						</Link>
