@@ -24,12 +24,12 @@ export const Navbar = () => {
 						Explore
 					</Link>
 					<Link
-						to="/skills"
-						search={{ saved: true }}
-						className="text-text-muted transition-colors hover:text-foreground"
-					>
-						Saved
-					</Link>
+	to="/saved"
+	className="text-text-muted transition-colors hover:text-foreground [&.active]:text-foreground"
+>
+	Saved
+</Link>
+
 					<Link
 						to="/skills"
 						search={{ mine: true }}

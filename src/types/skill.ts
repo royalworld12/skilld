@@ -28,3 +28,8 @@ export interface CreateSkillInput {
 	prompt_config: string;
 	usage_example: string;
 }
+
+export interface SavedSkillRow {
+	created_at: string;
+	skill: Skill;
+}

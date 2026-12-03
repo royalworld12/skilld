@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
 	ArrowBigUp,
 	ArrowUpRight,
@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { Skill } from "#/types/skill";
+import { useBookmarks } from "#/hooks/useBookmarks";
 
 const SkillCard = ({
 	id,
@@ -20,6 +21,9 @@ const SkillCard = ({
 	description,
 }: Skill) => {
 	const [copied, setCopied] = useState(false);
+    const navigate = useNavigate();
+const { isSaved, toggleBookmark, isSignedIn } = useBookmarks();
+const bookmarked = isSaved(id);
 
 	const handleCopy = (e: React.MouseEvent<HTMLButtonElement>) => {
 		e.stopPropagation();
@@ -27,6 +31,17 @@ const SkillCard = ({
 		setCopied(true);
 		setTimeout(() => setCopied(false), 2000);
 	};
+
+    const handleBookmark = (e: React.MouseEvent<HTMLButtonElement>) => {
+	e.preventDefault();
+	e.stopPropagation();
+	if (!isSignedIn) {
+		navigate({ to: "/sign-in/$", params: { _splat: "" } });
+		return;
+	}
+	toggleBookmark(id);
+};
+
 
 	const authorName = author?.username || "Anonymous";
 	const authorAvatar = author?.image_url || "/logo512.png";
@@ -112,13 +127,17 @@ const SkillCard = ({
 							<ArrowUpRight size={14} />
 						</Link>
 						<button
-							type="button"
-							className="save"
-							aria-label="Saved state"
-							disabled
-						>
-							<Bookmark size={16} />
-						</button>
+	type="button"
+	onClick={handleBookmark}
+	aria-label={bookmarked ? "Remove bookmark" : "Bookmark skill"}
+	className={`relative z-20 rounded p-1 transition-colors ${
+		bookmarked
+			? "text-primary"
+			: "text-text-muted hover:text-primary"
+	}`}
+>
+	<Bookmark size={14} className={bookmarked ? "fill-primary" : ""} />
+</button>
 					</div>
 				</div>
 			</div>
