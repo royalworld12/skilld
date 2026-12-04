@@ -1,9 +1,14 @@
-import SkillCard from "#/components/SkillCard";
-import { getAllSkills, searchSkills } from "#/lib/skills";
-import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import {
+	queryOptions,
+	useQuery,
+	useSuspenseQuery,
+} from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Filter, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import SkillCard from "#/components/SkillCard";
+import { createSeoMeta } from "#/lib/seo";
+import { getAllSkills, searchSkills } from "#/lib/skills";
 
 interface SkillsSearchParams {
 	q?: string;
@@ -22,6 +27,13 @@ const searchSkillsQueryOptions = (q?: string, tag?: string) =>
 	});
 
 export const Route = createFileRoute("/skills/")({
+	head: () => ({
+		meta: createSeoMeta({
+			title: "Explore AI Agent Skills | Skilld",
+			description:
+				"Browse and search reusable AI agent skills, prompts, and workflows shared by the Skilld community.",
+		}),
+	}),
 	validateSearch: (search: Record<string, unknown>): SkillsSearchParams => ({
 		q: typeof search.q === "string" && search.q ? search.q : undefined,
 		tag: typeof search.tag === "string" && search.tag ? search.tag : undefined,

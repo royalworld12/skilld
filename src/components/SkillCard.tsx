@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
 	ArrowBigUp,
+	ArrowUp,
 	ArrowUpRight,
 	Bookmark,
 	Check,
@@ -8,8 +9,9 @@ import {
 	MessageSquare,
 } from "lucide-react";
 import { useState } from "react";
-import type { Skill } from "#/types/skill";
 import { useBookmarks } from "#/hooks/useBookmarks";
+import { useUpvotes } from "#/hooks/useUpvotes";
+import type { Skill } from "#/types/skill";
 
 const SkillCard = ({
 	id,
@@ -19,11 +21,15 @@ const SkillCard = ({
 	created_at,
 	title,
 	description,
+	upvote_count = 0,
+	comment_count = 0,
 }: Skill) => {
 	const [copied, setCopied] = useState(false);
-    const navigate = useNavigate();
-const { isSaved, toggleBookmark, isSignedIn } = useBookmarks();
-const bookmarked = isSaved(id);
+	const navigate = useNavigate();
+	const { isSaved, toggleBookmark, isSignedIn } = useBookmarks();
+	const bookmarked = isSaved(id);
+	const { isUpvoted, toggleUpvote } = useUpvotes();
+	const upvoted = isUpvoted(id);
 
 	const handleCopy = (e: React.MouseEvent<HTMLButtonElement>) => {
 		e.stopPropagation();
@@ -32,16 +38,25 @@ const bookmarked = isSaved(id);
 		setTimeout(() => setCopied(false), 2000);
 	};
 
-    const handleBookmark = (e: React.MouseEvent<HTMLButtonElement>) => {
-	e.preventDefault();
-	e.stopPropagation();
-	if (!isSignedIn) {
-		navigate({ to: "/sign-in/$", params: { _splat: "" } });
-		return;
-	}
-	toggleBookmark(id);
-};
+	const handleBookmark = (e: React.MouseEvent<HTMLButtonElement>) => {
+		e.preventDefault();
+		e.stopPropagation();
+		if (!isSignedIn) {
+			navigate({ to: "/sign-in/$", params: { _splat: "" } });
+			return;
+		}
+		toggleBookmark(id);
+	};
 
+	const handleUpvote = (e: React.MouseEvent<HTMLButtonElement>) => {
+		e.preventDefault();
+		e.stopPropagation();
+		if (!isSignedIn) {
+			navigate({ to: "/sign-in/$", params: { _splat: "" } });
+			return;
+		}
+		toggleUpvote(id);
+	};
 
 	const authorName = author?.username || "Anonymous";
 	const authorAvatar = author?.image_url || "/logo512.png";
@@ -106,15 +121,30 @@ const bookmarked = isSaved(id);
 					</button>
 				</div>
 				<div className="footer">
-					<div className="stats">
-						<button type="button" className="upvote" disabled>
-							<ArrowBigUp size={16} fill="currentColor" />
-							<span>{tags.length}</span>
+					<div className="flex items-center gap-3.5">
+						<button
+							type="button"
+							onClick={handleUpvote}
+							aria-label={upvoted ? "Remove upvote" : "Upvote skill"}
+							className={`relative z-20 inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium transition-colors ${
+								upvoted
+									? "bg-primary/15 text-primary"
+									: "text-text-muted hover:bg-secondary hover:text-foreground"
+							}`}
+						>
+							<ArrowUp size={13} />
+							<span>{upvote_count}</span>
 						</button>
-						<div className="comments">
-							<MessageSquare size={14} />
-							<span>{author ? 1 : 0}</span>
-						</div>
+
+						<Link
+							to="/skills/$skillId"
+							params={{ skillId: id }}
+							hash="comments"
+							className="relative z-20 inline-flex items-center gap-1 text-text-muted transition-colors hover:text-foreground"
+						>
+							<MessageSquare size={13} />
+							<span>{comment_count}</span>
+						</Link>
 					</div>
 					<div className="actions">
 						<Link
@@ -127,17 +157,20 @@ const bookmarked = isSaved(id);
 							<ArrowUpRight size={14} />
 						</Link>
 						<button
-	type="button"
-	onClick={handleBookmark}
-	aria-label={bookmarked ? "Remove bookmark" : "Bookmark skill"}
-	className={`relative z-20 rounded p-1 transition-colors ${
-		bookmarked
-			? "text-primary"
-			: "text-text-muted hover:text-primary"
-	}`}
->
-	<Bookmark size={14} className={bookmarked ? "fill-primary" : ""} />
-</button>
+							type="button"
+							onClick={handleBookmark}
+							aria-label={bookmarked ? "Remove bookmark" : "Bookmark skill"}
+							className={`relative z-20 rounded p-1 transition-colors ${
+								bookmarked
+									? "text-primary"
+									: "text-text-muted hover:text-primary"
+							}`}
+						>
+							<Bookmark
+								size={14}
+								className={bookmarked ? "fill-primary" : ""}
+							/>
+						</button>
 					</div>
 				</div>
 			</div>

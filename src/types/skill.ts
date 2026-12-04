@@ -18,6 +18,17 @@ export interface Skill {
 	created_at: string;
 	// Joined relation from `users` table
 	author?: SkillAuthor;
+	upvote_count?: number;
+	comment_count?: number;
+}
+
+export interface SkillComment {
+	id: string;
+	skill_id: string;
+	author_id: string;
+	content: string;
+	created_at: string;
+	author?: SkillAuthor;
 }
 
 export interface CreateSkillInput {

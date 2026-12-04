@@ -8,6 +8,7 @@ import {
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import Crosshair from "#/components/Crosshair";
 import { SyncUserToSupabase } from "#/components/SyncUserToSupabase";
+import { createSeoMeta } from "#/lib/seo";
 import { Navbar } from "../components/Navbar";
 import ClerkProvider from "../integrations/clerk/provider";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
@@ -28,16 +29,18 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 				content: "width=device-width, initial-scale=1",
 			},
 			{ name: "color-scheme", content: "light dark" },
-			{
+			...createSeoMeta({
 				title: "Skilld - The Registry for Agentic Intelligence",
-			},
-			{
-				name: "description",
-				content:
-					"Discover, publish, and operate reusable agent capabilities from a route-driven workspace",
-			},
+				description:
+					"Discover, publish, and use reusable AI agent skills, prompts, and workflows in one open registry.",
+			}),
 		],
 		links: [
+			{
+				rel: "icon",
+				type: "image/svg+xml",
+				href: "/favicon.svg",
+			},
 			{
 				rel: "stylesheet",
 				href: appCss,

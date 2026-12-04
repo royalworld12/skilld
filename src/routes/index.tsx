@@ -2,10 +2,18 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Terminal } from "lucide-react";
 import SkillCard from "#/components/SkillCard";
+import { createSeoMeta } from "#/lib/seo";
 import { skillsQueryOptions } from "../queries/skills";
 
 export const Route = createFileRoute("/")({
 	component: Home,
+	head: () => ({
+		meta: createSeoMeta({
+			title: "Skilld - Reusable AI Agent Skills",
+			description:
+				"Discover and publish reusable agent skills, prompts, and workflows from the Skilld registry.",
+		}),
+	}),
 	loader: ({ context }) => {
 		return context.queryClient.ensureQueryData(skillsQueryOptions);
 	},

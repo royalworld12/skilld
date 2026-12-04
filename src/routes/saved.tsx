@@ -23,6 +23,7 @@ import {
 	Trash2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { createSeoMeta } from "#/lib/seo";
 import { getSavedSkillsList, toggleBookmarkSkill } from "#/lib/skills";
 import { createClerkSupabaseClient } from "#/lib/supabase/client";
 import type { SavedSkillRow } from "#/types/skill";
@@ -46,6 +47,13 @@ const savedColumnWidthClasses: Record<string, string> = {
 
 export const Route = createFileRoute("/saved")({
 	component: SavedSkillsPage,
+	head: () => ({
+		meta: createSeoMeta({
+			title: "Saved Skills | Skilld",
+			description: "Your saved AI agent skills and install commands.",
+			noindex: true,
+		}),
+	}),
 });
 
 function SavedSkillsPage() {
