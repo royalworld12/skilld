@@ -10,16 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SkillsIndexRouteImport } from './routes/skills/index'
 import { Route as SkillsSkillIdRouteImport } from './routes/skills/$skillId'
 import { Route as SkillsNewRouteImport } from './routes/skills/new'
 import { Route as _authSignInSplatRouteImport } from './routes/__auth/sign-in.$'
 import { Route as _authSignUpSplatRouteImport } from './routes/__auth/sign-up.$'
+import { Route as SkillsSkillIdEditRouteImport } from './routes/skills/$skillId.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SavedRoute = SavedRouteImport.update({
@@ -52,69 +59,87 @@ const _authSignUpSplatRoute = _authSignUpSplatRouteImport.update({
   path: '/sign-up/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SkillsSkillIdEditRoute = SkillsSkillIdEditRouteImport.update({
+  id: '/edit',
+  path: '/edit',
+  getParentRoute: () => SkillsSkillIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/saved': typeof SavedRoute
-  '/skills/$skillId': typeof SkillsSkillIdRoute
+  '/skills/$skillId': typeof SkillsSkillIdRouteWithChildren
   '/skills/new': typeof SkillsNewRoute
   '/skills/': typeof SkillsIndexRoute
   '/sign-in/$': typeof _authSignInSplatRoute
   '/sign-up/$': typeof _authSignUpSplatRoute
+  '/skills/$skillId/edit': typeof SkillsSkillIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/saved': typeof SavedRoute
-  '/skills/$skillId': typeof SkillsSkillIdRoute
+  '/skills/$skillId': typeof SkillsSkillIdRouteWithChildren
   '/skills/new': typeof SkillsNewRoute
   '/skills': typeof SkillsIndexRoute
   '/sign-in/$': typeof _authSignInSplatRoute
   '/sign-up/$': typeof _authSignUpSplatRoute
+  '/skills/$skillId/edit': typeof SkillsSkillIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/saved': typeof SavedRoute
-  '/skills/$skillId': typeof SkillsSkillIdRoute
+  '/skills/$skillId': typeof SkillsSkillIdRouteWithChildren
   '/skills/new': typeof SkillsNewRoute
   '/skills/': typeof SkillsIndexRoute
   '/__auth/sign-in/$': typeof _authSignInSplatRoute
   '/__auth/sign-up/$': typeof _authSignUpSplatRoute
+  '/skills/$skillId/edit': typeof SkillsSkillIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/dashboard'
     | '/saved'
     | '/skills/$skillId'
     | '/skills/new'
     | '/skills/'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/skills/$skillId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/dashboard'
     | '/saved'
     | '/skills/$skillId'
     | '/skills/new'
     | '/skills'
     | '/sign-in/$'
     | '/sign-up/$'
+    | '/skills/$skillId/edit'
   id:
     | '__root__'
     | '/'
+    | '/dashboard'
     | '/saved'
     | '/skills/$skillId'
     | '/skills/new'
     | '/skills/'
     | '/__auth/sign-in/$'
     | '/__auth/sign-up/$'
+    | '/skills/$skillId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRoute: typeof DashboardRoute
   SavedRoute: typeof SavedRoute
-  SkillsSkillIdRoute: typeof SkillsSkillIdRoute
+  SkillsSkillIdRoute: typeof SkillsSkillIdRouteWithChildren
   SkillsNewRoute: typeof SkillsNewRoute
   SkillsIndexRoute: typeof SkillsIndexRoute
   _authSignInSplatRoute: typeof _authSignInSplatRoute
@@ -128,6 +153,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/saved': {
@@ -172,13 +204,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof _authSignUpSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/skills/$skillId/edit': {
+      id: '/skills/$skillId/edit'
+      path: '/edit'
+      fullPath: '/skills/$skillId/edit'
+      preLoaderRoute: typeof SkillsSkillIdEditRouteImport
+      parentRoute: typeof SkillsSkillIdRoute
+    }
   }
 }
 
+interface SkillsSkillIdRouteChildren {
+  SkillsSkillIdEditRoute: typeof SkillsSkillIdEditRoute
+}
+
+const SkillsSkillIdRouteChildren: SkillsSkillIdRouteChildren = {
+  SkillsSkillIdEditRoute: SkillsSkillIdEditRoute,
+}
+
+const SkillsSkillIdRouteWithChildren = SkillsSkillIdRoute._addFileChildren(
+  SkillsSkillIdRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRoute: DashboardRoute,
   SavedRoute: SavedRoute,
-  SkillsSkillIdRoute: SkillsSkillIdRoute,
+  SkillsSkillIdRoute: SkillsSkillIdRouteWithChildren,
   SkillsNewRoute: SkillsNewRoute,
   SkillsIndexRoute: SkillsIndexRoute,
   _authSignInSplatRoute: _authSignInSplatRoute,

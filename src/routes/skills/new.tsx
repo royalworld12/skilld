@@ -14,12 +14,21 @@ import {
 	X,
 } from "lucide-react";
 import { useState } from "react";
+import { createSeoMeta } from "#/lib/seo";
 import { createSkill } from "#/lib/skills";
 import { createClerkSupabaseClient } from "#/lib/supabase/client";
 import type { CreateSkillInput } from "#/types/skill";
 
 export const Route = createFileRoute("/skills/new")({
 	component: NewSkillPage,
+	head: () => ({
+		meta: createSeoMeta({
+			title: "Submit a Skill | Skilld",
+			description:
+				"Publish a reusable AI agent skill, prompt, or workflow to the Skilld registry.",
+			noindex: true,
+		}),
+	}),
 });
 
 function NewSkillPage() {

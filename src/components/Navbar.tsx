@@ -24,16 +24,15 @@ export const Navbar = () => {
 						Explore
 					</Link>
 					<Link
-	to="/saved"
-	className="text-text-muted transition-colors hover:text-foreground [&.active]:text-foreground"
->
-	Saved
-</Link>
+						to="/saved"
+						className="text-text-muted transition-colors hover:text-foreground [&.active]:text-foreground"
+					>
+						Saved
+					</Link>
 
 					<Link
-						to="/skills"
-						search={{ mine: true }}
-						className="text-text-muted transition-colors hover:text-foreground"
+						to="/dashboard"
+						className="text-text-muted transition-colors hover:text-foreground [&.active]:text-foreground"
 					>
 						Dashboard
 					</Link>
@@ -48,13 +47,6 @@ export const Navbar = () => {
 					>
 						<Plus size={14} />
 						<span>Submit Skill</span>
-					</Link>
-					<Link
-						to="/skills"
-						className="btn btn-primary inline-flex items-center gap-1.5 text-xs"
-					>
-						<LayoutGrid size={14} />
-						<span>Workspace</span>
 					</Link>
 					<UserButton />
 				</Show>
