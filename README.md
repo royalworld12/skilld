@@ -1,255 +1,147 @@
-Welcome to your new TanStack Start app!
+# Skilld
 
-# Getting Started
+**A community registry for reusable AI agent skills.**
 
-To run this application:
+Skilld helps people discover, publish, and reuse agent workflows. A skill can include a short description, tags, an install command, prompt configuration, and an optional usage example.
+
+## What you can do
+
+- Browse and search the registry by text or tag.
+- Open a skill to inspect its configuration and copy its install command.
+- Upvote and save skills, and join discussions with comments.
+- Publish new skills and manage your own submissions from the creator dashboard.
+- Share pages with route-specific search and social metadata.
+
+## Quick start
+
+### Requirements
+
+- Node.js compatible with Vite 8
+- [pnpm](https://pnpm.io/installation)
+- A [Clerk](https://clerk.com/) application
+- A [Supabase](https://supabase.com/) project
+
+### 1. Install dependencies
 
 ```bash
 pnpm install
+```
+
+### 2. Configure environment variables
+
+Create a `.env.local` file in the project root:
+
+```dotenv
+# Clerk
+VITE_CLERK_PUBLISHABLE_KEY=pk_test_replace_me
+CLERK_SECRET_KEY=sk_test_replace_me
+
+# Supabase
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_KEY=sb_publishable_replace_me
+```
+
+Use your own values from the Clerk and Supabase dashboards. The Supabase key used by the app must be a **publishable/anon key**. Do not put a Supabase service-role key or any other secret in a `VITE_` variable; Vite exposes `VITE_` values to browser code. Keep `CLERK_SECRET_KEY` server-side and never commit `.env.local`.
+
+### 3. Prepare Supabase
+
+Create the tables and relationships used by the app, then configure Row Level Security (RLS) policies before enabling writes. This repository does not include database migrations or SQL schema files.
+
+The application expects these records and relationships:
+
+| Table | Fields used by the app |
+| --- | --- |
+| `users` | `clerk_id`, `email`, `username`, `image_url` |
+| `skills` | `id`, `author_id`, `title`, `description`, `tags`, `install_command`, `prompt_config`, `usage_example`, `created_at` |
+| `saved_skills` | `user_id`, `skill_id`, `created_at` |
+| `skill_upvotes` | `user_id`, `skill_id` |
+| `skill_comments` | `id`, `skill_id`, `author_id`, `content`, `created_at` |
+
+`tags` is queried as a Postgres text array. The app joins skills to their authors and counts related upvotes and comments, so create the foreign keys expected by those relationships. Make `users.clerk_id` unique for profile upserts; unique `(user_id, skill_id)` constraints on saved skills and upvotes are also recommended.
+
+The app sends Clerk session tokens with authenticated Supabase writes. Configure Clerk JWT verification for Supabase and write RLS policies that authorize actions using those claims. Client-side ownership checks improve the UI but are not a security boundary—enforce ownership and access rules in the database.
+
+### 4. Run locally
+
+```bash
 pnpm dev
 ```
 
-# Building For Production
+Open [http://localhost:3000](http://localhost:3000).
 
-To build this application for production:
+## Pages
+
+| URL | Purpose |
+| --- | --- |
+| `/` | Home page and recently published skills |
+| `/skills` | Search and filter the registry |
+| `/skills/$skillId` | Skill details, upvotes, saves, and comments |
+| `/skills/new` | Publish a skill (sign-in required) |
+| `/skills/$skillId/edit` | Edit a skill you authored |
+| `/saved` | View your saved skills |
+| `/dashboard` | Manage your published skills and activity |
+| `/sign-in/*`, `/sign-up/*` | Clerk authentication pages |
+
+Private and account-specific pages are marked `noindex`. Public pages provide page-specific titles and descriptions, Open Graph title/description, and Twitter card metadata. Canonical `og:url` values and a share-card `og:image` are not configured yet.
+
+## How the app is put together
+
+```mermaid
+flowchart LR
+  Browser[Browser and React UI] --> Router[TanStack Router / Start]
+  Router --> Query[TanStack Query cache and route loaders]
+  Query --> Skills[Skill data helpers]
+  Skills --> Supabase[Supabase database]
+  Clerk[Clerk user and session] --> Browser
+  Clerk -->|Session token for writes| Skills
+  Supabase --> RLS[Row Level Security]
+```
+
+- **TanStack Start and Router** provide the server-rendered app shell and file-based routes in `src/routes`.
+- **TanStack Query** coordinates route-loader data and client-side cache invalidation.
+- **Clerk** provides sign-in, user profiles, and session tokens. `src/start.ts` installs Clerk request middleware; the root layout provides `ClerkProvider`.
+- **Supabase** stores skills, saved items, votes, comments, and synced user profiles. Public reads use the publishable client; authenticated writes pass the Clerk token.
+- **Tailwind CSS 4** and `src/styles.css` provide the app styling.
+- **Biome** handles formatting and lint checks.
+
+Feature queries live in `src/lib/skills.ts`; shared record shapes are in `src/types/skill.ts`. `src/lib/supabase/server.ts` contains a cookie-aware SSR client helper, but current feature queries use `src/lib/supabase/client.ts`.
+
+## Development commands
+
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the development server on port 3000 |
+| `pnpm build` | Create the production client and server bundles |
+| `pnpm preview` | Preview the production build |
+| `pnpm lint` | Run Biome lint checks |
+| `pnpm format` | Check formatting with Biome |
+| `pnpm check` | Run Biome formatting and lint checks |
+
+To apply formatting to source files:
 
 ```bash
-pnpm build
+pnpm exec biome format --write src
 ```
 
-## Styling
+There is no test script configured in `package.json` yet.
 
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
+## Security notes
 
-### Removing Tailwind CSS
+- Treat all `VITE_` environment variables as public.
+- Use only a Supabase publishable/anon key in browser code; never use the service-role key there.
+- Keep Clerk secret keys on the server and out of source control.
+- Enable RLS and write database policies for every table with user-owned data.
+- Validate ownership in database policies for edits, deletes, comments, bookmarks, and upvotes.
 
-If you prefer not to use Tailwind CSS:
+## Project layout
 
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
-
-## Linting & Formatting
-
-This project uses [Biome](https://biomejs.dev/) for linting and formatting. The following scripts are available:
-
-
-```bash
-pnpm lint
-pnpm format
-pnpm check
+```text
+public/                 Static assets, including the favicon
+src/
+  components/           Shared UI
+  hooks/                Bookmark and upvote state
+  integrations/         Clerk and TanStack Query setup
+  lib/                  Skill, SEO, and Supabase helpers
+  routes/               File-based pages and route metadata
+  types/                Shared TypeScript data models
 ```
-
-
-## Setting up Clerk
-
-1. Create an application in the [Clerk dashboard](https://dashboard.clerk.com).
-2. Copy its publishable and secret keys into `.env.local`:
-
-   ```bash
-   VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
-   CLERK_SECRET_KEY=sk_test_...
-   ```
-
-3. Start the app and visit `/demo/clerk`.
-
-### What's wired up
-
-- `clerkMiddleware()` authenticates each server request from `src/start.ts`.
-- `<ClerkProvider>` supplies auth state throughout the app.
-- `<SignInButton>` and `<UserButton>` in the header respond to the session.
-- `/demo/clerk` shows Clerk's prebuilt sign-in UI and signed-in user data.
-
-### Protecting a route
-
-Use `auth()` in a loader or server function when authorization must happen on the
-server:
-
-```tsx
-import { createFileRoute, redirect } from '@tanstack/react-router'
-import { createServerFn } from '@tanstack/react-start'
-import { auth } from '@clerk/tanstack-react-start/server'
-
-const getAuth = createServerFn({ method: 'GET' }).handler(async () => {
-  const { userId } = await auth()
-  return { userId }
-})
-
-export const Route = createFileRoute('/dashboard')({
-  beforeLoad: async () => {
-    const { userId } = await getAuth()
-    if (!userId) throw redirect({ to: '/' })
-  },
-})
-```
-
-`<Show when="signed-in">` remains useful for presentation, but server-side checks
-are the security boundary. See Clerk's [TanStack Start docs](https://clerk.com/docs/tanstack-react-start/getting-started/quickstart).
-
-### Production checklist
-
-- Set both keys in the production environment; never expose `CLERK_SECRET_KEY`.
-- Use production keys from a dedicated production Clerk instance.
-- Configure the production domain and any social connections in the Clerk dashboard.
-
-
-## Shadcn
-
-Add components using the latest version of [Shadcn](https://ui.shadcn.com/).
-
-```bash
-pnpm dlx shadcn@latest add button
-```
-
-
-
-## Routing
-
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from '@tanstack/react-start'
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-  
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-  
-  return <div>Server time: {time}</div>
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-})
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  )
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
